@@ -1,0 +1,13 @@
+{
+  "name": "simulado-aetr",
+  "version": "1.0.0",
+  "description": "Simulado ENEM 2021-2025 - AETR",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
