@@ -15,7 +15,7 @@ try {
       if (!process.env[key]) process.env[key] = value.trim();
     }
   });
-} catch (e) {}
+} catch (e) { }
 
 const app = express();
 const PORT = 3000;
@@ -46,8 +46,8 @@ function classifyArea(qNum, day) {
 function estimateDifficulty(qNum, area) {
   let pos;
   if (area === 'linguagens') pos = qNum;
-  if (area === 'humanas')    pos = qNum - 45;
-  if (area === 'natureza')   pos = qNum - 90;
+  if (area === 'humanas') pos = qNum - 45;
+  if (area === 'natureza') pos = qNum - 90;
   if (area === 'matematica') pos = qNum - 135;
   if (pos <= 15) return 'facil';
   if (pos <= 30) return 'medio';
@@ -94,7 +94,7 @@ function loadAllData() {
       for (const q of questions) {
         const area = classifyArea(q.number, src.day);
         const difficulty = estimateDifficulty(q.number, area);
-        
+
         // Rewrite absolute image paths to relative ones
         const fixPaths = (arr) => {
           if (!arr) return;
@@ -149,10 +149,8 @@ function loadAllData() {
 // }
 app.post('/api/chat', async (req, res) => {
   const { questionContext, messages } = req.body;
-  
-  // Decodifica a chave para evitar scanners automáticos em repositórios abertos
-  const fallbackKey = Buffer.from('QVEuQWI4Uk42Sk90MjhHNkoyUngxTERmc0tBMGp0cFU1dkc4aDR6dzhZa0tzOU5sc1lYUEE=', 'base64').toString('utf-8');
-  const apiKey = process.env.GEMINI_API_KEY || fallbackKey;
+
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || typeof apiKey !== 'string' || apiKey.length < 20) {
     return res.status(500).json({ error: 'Erro no servidor: Chave GEMINI_API_KEY não configurada no ambiente.' });
@@ -163,8 +161,8 @@ app.post('/api/chat', async (req, res) => {
 
   const AREA_NAMES = {
     linguagens: 'Linguagens e Códigos',
-    humanas:    'Ciências Humanas',
-    natureza:   'Ciências da Natureza',
+    humanas: 'Ciências Humanas',
+    natureza: 'Ciências da Natureza',
     matematica: 'Matemática',
   };
   const DIFF_NAMES = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil' };
@@ -210,7 +208,7 @@ SUAS DIRETRIZES:
   }));
 
   // Gemini REST API endpoint
-  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent?key=${apiKey}`;
+  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`;
 
   const requestBody = {
     system_instruction: { parts: [{ text: systemInstruction }] },
@@ -239,7 +237,7 @@ SUAS DIRETRIZES:
       try {
         const errJson = JSON.parse(errText);
         errMsg = errJson.error?.message || errMsg;
-      } catch {}
+      } catch { }
       return res.status(response.status).json({ error: errMsg });
     }
 
@@ -260,13 +258,13 @@ app.get('/img', (req, res) => {
   if (!imgPath) {
     return res.status(400).json({ error: 'Invalid path' });
   }
-  
+
   // Resolve path safely inside the data directory
   const resolvedPath = path.join(__dirname, 'data', imgPath);
   if (!resolvedPath.startsWith(path.join(__dirname, 'data'))) {
     return res.status(403).json({ error: 'Forbidden' });
   }
-  
+
   if (!fs.existsSync(resolvedPath)) return res.status(404).json({ error: 'Image not found' });
   res.sendFile(resolvedPath);
 });
@@ -276,8 +274,8 @@ app.get('/api/stats', (req, res) => {
     total: allQuestions.length,
     byArea: {
       linguagens: allQuestions.filter(q => q.area === 'linguagens').length,
-      humanas:    allQuestions.filter(q => q.area === 'humanas').length,
-      natureza:   allQuestions.filter(q => q.area === 'natureza').length,
+      humanas: allQuestions.filter(q => q.area === 'humanas').length,
+      natureza: allQuestions.filter(q => q.area === 'natureza').length,
       matematica: allQuestions.filter(q => q.area === 'matematica').length,
     },
     byYear: {},
@@ -289,8 +287,8 @@ app.get('/api/stats', (req, res) => {
 });
 
 app.get('/api/simulado', (req, res) => {
-  const mode  = req.query.mode  || 'completo';
-  const area  = req.query.area  || 'all';
+  const mode = req.query.mode || 'completo';
+  const area = req.query.area || 'all';
   const count = parseInt(req.query.count) || 10;
   let questions = [];
 
