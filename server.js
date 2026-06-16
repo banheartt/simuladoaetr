@@ -1,6 +1,8 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 
 // Load .env file manually if it exists
 try {
@@ -20,7 +22,9 @@ try {
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: '2mb' }));
+// Security Middlewares
+app.use(helmet());
+app.use(express.json({ limit: '50kb' }));
 
 // ─── DATA SOURCES ────────────────────────────────────────────────────────────
 // 2021 files may be missing — the try/catch handles it gracefully
@@ -147,9 +151,18 @@ function loadAllData() {
 //   number, year, area, difficulty,
 //   questionText, alternativesText (all alts), correctLetter, selectedLetter, isCorrect
 // }
-app.post('/api/chat', async (req, res) => {
-  const { questionContext, messages } = req.body;
+// Rate Limiter para a rota de Chat (máx 15 reqs por minuto por IP)
+const chatLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minuto
+  max: 15,
+  message: { error: 'Muitas requisições. Aguarde um minuto antes de perguntar novamente.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const { questionContext, messages } = req.body;
+  
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || typeof apiKey !== 'string' || apiKey.length < 20) {
@@ -157,6 +170,9 @@ app.post('/api/chat', async (req, res) => {
   }
   if (!questionContext || !messages) {
     return res.status(400).json({ error: 'Dados incompletos.' });
+  }
+  if (!Array.isArray(messages) || messages.length > 30) {
+    return res.status(400).json({ error: 'Histórico de mensagens inválido ou excedeu o limite.' });
   }
 
   const AREA_NAMES = {
