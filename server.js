@@ -210,7 +210,7 @@ SUAS DIRETRIZES:
   }));
 
   // Gemini REST API endpoint
-  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
+  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent?key=${apiKey}`;
 
   const requestBody = {
     system_instruction: { parts: [{ text: systemInstruction }] },
