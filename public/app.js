@@ -9,16 +9,15 @@ const state = {
   answered: false,       // Has current question been answered?
   log: [],               // { id, area, difficulty, correct, selectedLetter, correctLetter }
   mode: 'completo',
-  apiKey: localStorage.getItem('AETR_GEMINI_KEY') || '',
   chatMessages: []
 };
 
 // ── AREA METADATA ─────────────────────────────────────────────
 const AREAS = {
-  linguagens: { label: 'Linguagens & Códigos',   emoji: '📖', color: '#4f8cff' },
-  humanas:    { label: 'Ciências Humanas',        emoji: '🌍', color: '#f97316' },
-  natureza:   { label: 'Ciências da Natureza',   emoji: '🔬', color: '#22d3a4' },
-  matematica: { label: 'Matemática',             emoji: '📐', color: '#a855f7' },
+  linguagens: { label: 'Linguagens & Códigos',   emoji: '', color: 'var(--text-secondary)' },
+  humanas:    { label: 'Ciências Humanas',        emoji: '', color: 'var(--text-secondary)' },
+  natureza:   { label: 'Ciências da Natureza',   emoji: '', color: 'var(--text-secondary)' },
+  matematica: { label: 'Matemática',             emoji: '', color: 'var(--text-secondary)' },
 };
 
 // ── EXPLANATIONS BANK ─────────────────────────────────────────
@@ -67,9 +66,6 @@ function showScreen(id) {
 
 // ── HOME ──────────────────────────────────────────────────────
 async function initHome() {
-  const keyInput = document.getElementById('api-key-input');
-  if (keyInput && state.apiKey) keyInput.value = state.apiKey;
-  
   try {
     const res = await fetch('/api/stats');
     const stats = await res.json();
@@ -77,15 +73,6 @@ async function initHome() {
     if (el) el.textContent = stats.total.toLocaleString('pt-BR');
   } catch(e) {
     console.warn('Could not load stats:', e);
-  }
-}
-
-function saveApiKey(val) {
-  state.apiKey = val.trim();
-  if (state.apiKey) {
-    localStorage.setItem('AETR_GEMINI_KEY', state.apiKey);
-  } else {
-    localStorage.removeItem('AETR_GEMINI_KEY');
   }
 }
 
@@ -177,7 +164,7 @@ function renderQuestion() {
 
   // Difficulty badge on source tag
   const sourceEl = document.getElementById('q-source-tag');
-  const diffMap = { facil: '🟢 Fácil', medio: '🟡 Média', dificil: '🔴 Difícil' };
+  const diffMap = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil' };
   const diffClass = { facil: 'diff-facil', medio: 'diff-medio', dificil: 'diff-dificil' };
   sourceEl.innerHTML = `
     QUESTÃO ${q.number} – FONTE: ENEM ${q.year}
@@ -363,11 +350,13 @@ function showFeedback(isCorrect, selected, correct, q) {
 
   // Header
   if (isCorrect) {
-    header.className = 'feedback-header correct';
-    header.innerHTML = '<span>✅</span> CORRETO! Muito bem!';
+    header.className = 'feedback-header';
+    header.innerHTML = 'CORRETO! Muito bem!';
+    header.style.color = 'var(--accent-green)';
   } else {
-    header.className = 'feedback-header incorrect';
-    header.innerHTML = `<span>❌</span> INCORRETO — A alternativa correta era <strong>${correct}</strong>`;
+    header.className = 'feedback-header';
+    header.innerHTML = `INCORRETO — A alternativa correta era <strong>${correct}</strong>`;
+    header.style.color = 'var(--accent-red)';
   }
 
   // Explanation
@@ -392,42 +381,22 @@ function showFeedback(isCorrect, selected, correct, q) {
 
   // Assistance field
   if (isCorrect) {
-    assist.innerHTML = '💬 Deseja aprofundar este tema ou ir para a próxima questão?';
+    assist.innerHTML = 'Deseja aprofundar este tema ou ir para a próxima questão?';
   } else {
-    assist.innerHTML = '💬 Você tem alguma dúvida sobre este assunto ou gostaria de rebater a explicação? Estude o tema e avance!';
+    assist.innerHTML = 'Você tem alguma dúvida sobre este assunto ou gostaria de rebater a explicação? Estude o tema e avance!';
   }
 
-  // ── AI CHAT: sempre visível após responder ──────────────────────
+  // AI CHAT: sempre visível após responder
   state.chatMessages = [];
   const chatBox = document.getElementById('ai-chat-box');
   const chatMsgs = document.getElementById('ai-chat-messages');
   chatBox.style.display = 'flex';
   chatMsgs.innerHTML = '';
 
-  if (!state.apiKey) {
-    // No key: show inline setup prompt
-    chatMsgs.innerHTML = `
-      <div class="ai-msg ai-msg-model" style="width:100%;max-width:100%;">
-        <strong>✨ Tutor IA AETR</strong><br/><br/>
-        Para ativar o assistente de IA, cole sua <strong>GEMINI_API_KEY</strong> abaixo.
-        Você pode obter uma chave gratuita em 
-        <a href="https://aistudio.google.com" target="_blank" style="color:var(--accent-blue)">aistudio.google.com</a>.
-      </div>
-      <div style="display:flex;gap:8px;padding:0 4px;width:100%;box-sizing:border-box;">
-        <input type="password" id="inline-api-key" class="ai-chat-input"
-               placeholder="Cole sua GEMINI_API_KEY aqui..."
-               style="flex:1;height:44px;"
-               oninput="saveApiKey(this.value)"/>
-        <button class="ai-chat-send" onclick="activateChatWithKey()">✓</button>
-      </div>
-    `;
-  } else {
-    // Key present: start chat with context-aware welcome
-    const welcomeMsg = isCorrect
-      ? 'Parabéns pelo acerto! ✨ Quer entender por que essa alternativa é correta, ou aprofundar o tema? É só perguntar!'
-      : `Você escolheu **${selected}**, mas a resposta correta é **${correct}**. Me pergunte o que quiser sobre essa questão — estou aqui para ajudar!`;
-    appendChatMessage('model', welcomeMsg);
-  }
+  const welcomeMsg = isCorrect
+    ? 'Parabéns pelo acerto! Quer entender por que essa alternativa é correta, ou aprofundar o tema? É só perguntar!'
+    : `Você escolheu **${selected}**, mas a resposta correta é **${correct}**. Me pergunte o que quiser sobre essa questão — estou aqui para ajudar!`;
+  appendChatMessage('model', welcomeMsg);
 
   // Action buttons
   const isLast = state.current >= state.questions.length - 1;
@@ -442,7 +411,7 @@ function showFeedback(isCorrect, selected, correct, q) {
   } else {
     const btnFinish = document.createElement('button');
     btnFinish.className = 'btn-primary';
-    btnFinish.innerHTML = '🏁 Ver Resultados';
+    btnFinish.innerHTML = 'Ver Resultados';
     btnFinish.onclick = showResults;
     actions.appendChild(btnFinish);
   }
@@ -456,31 +425,6 @@ function showFeedback(isCorrect, selected, correct, q) {
 }
 
 // ── AI CHAT ───────────────────────────────────────────────────
-// Called when user confirms API key via inline chat field
-function activateChatWithKey() {
-  const inlineInput = document.getElementById('inline-api-key');
-  const key = (inlineInput?.value || '').trim();
-  if (!key || key.length < 20) {
-    inlineInput?.classList.add('error-pulse');
-    setTimeout(() => inlineInput?.classList.remove('error-pulse'), 600);
-    return;
-  }
-  saveApiKey(key);
-
-  // Re-render the chat with the proper welcome now that we have a key
-  const chatMsgs = document.getElementById('ai-chat-messages');
-  chatMsgs.innerHTML = '';
-  state.chatMessages = [];
-
-  // Recover last log entry for context
-  const lastLog = state.log[state.log.length - 1];
-  if (!lastLog) return;
-
-  const welcomeMsg = lastLog.correct
-    ? 'Chave configurada! ✨ Quer entender por que essa alternativa é correta ou aprofundar o tema?'
-    : `Chave configurada! Você escolheu **${lastLog.selectedLetter}**, mas o gabarito é **${lastLog.correctLetter}**. Pergunte à vontade!`;
-  appendChatMessage('model', welcomeMsg);
-}
 
 function handleChatKey(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
@@ -530,7 +474,6 @@ async function sendChatMessage() {
   const isCorrect = state.log[state.log.length - 1].correct;
 
   const payload = {
-    apiKey: state.apiKey,
     questionContext: {
       number: q.number,
       year: q.year,
@@ -591,14 +534,11 @@ function showResults() {
   const total = log.length;
   const correct = log.filter(l => l.correct).length;
   const wrong = total - correct;
-  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  let pct = (correct / total) * 100;
 
   // Trophy
   const trophy = document.getElementById('results-trophy');
-  if (pct >= 80) trophy.textContent = '🏆';
-  else if (pct >= 60) trophy.textContent = '🥈';
-  else if (pct >= 40) trophy.textContent = '🥉';
-  else trophy.textContent = '📚';
+  trophy.textContent = '';
 
   document.getElementById('results-sub').textContent =
     pct >= 80 ? 'Excelente desempenho!' :
@@ -609,7 +549,7 @@ function showResults() {
   // Score circle animation
   document.getElementById('score-num').textContent = correct;
   document.getElementById('score-denom').textContent = `/${total}`;
-  document.getElementById('score-pct').textContent = `${pct}% de acertos`;
+  document.getElementById('score-pct').textContent = `${Math.round(pct)}% de acertos`;
 
   const circumference = 314.16;
   const offset = circumference - (circumference * pct / 100);
@@ -703,7 +643,7 @@ function renderBreakdown(log) {
     html += `
       <div class="breakdown-row">
         <span class="breakdown-label" style="color:${barColor}">
-          ${meta?.emoji || ''} ${meta?.label || area}
+          ${meta?.label || area}
         </span>
         <div class="breakdown-bar-wrap">
           <div class="breakdown-bar" style="width:0%; background:${barColor}; transition: width 1s ease 0.5s;"
@@ -726,10 +666,10 @@ function renderBreakdown(log) {
 }
 
 function renderDifficultyBreakdown(log) {
-  const diffs = [
-    { key: 'facil',   label: 'Fáceis',   color: 'var(--accent-green)',  emoji: '🟢' },
-    { key: 'medio',   label: 'Médias',   color: 'var(--accent-yellow)', emoji: '🟡' },
-    { key: 'dificil', label: 'Difíceis', color: 'var(--accent-red)',    emoji: '🔴' },
+  const diffConfig = [
+    { key: 'facil',   label: 'Fáceis',   color: 'var(--text-secondary)',  emoji: '' },
+    { key: 'medio',   label: 'Médias',   color: 'var(--text-secondary)', emoji: '' },
+    { key: 'dificil', label: 'Difíceis', color: 'var(--text-secondary)',    emoji: '' },
   ];
 
   const section = document.getElementById('diff-section');
@@ -742,7 +682,7 @@ function renderDifficultyBreakdown(log) {
 
     html += `
       <div class="diff-card">
-        <div class="diff-card-label" style="color:${d.color}">${d.emoji} ${d.label}</div>
+        <div class="diff-card-label" style="color:${d.color}">${d.label}</div>
         <div class="diff-card-val" style="color:${d.color}">${correct}<span style="font-size:16px;color:var(--text-muted)">/${pool.length}</span></div>
         <div class="diff-card-sub">${pct}% acertos</div>
       </div>
@@ -755,13 +695,13 @@ function renderDifficultyBreakdown(log) {
 
 // ── REVIEW WRONG ANSWERS ───────────────────────────────────────
 function reviewWrong() {
-  const wrongItems = state.log.filter(l => !l.correct).map(l => l.question);
-  if (wrongItems.length === 0) {
-    alert('Parabéns! Você não errou nenhuma questão nesta sessão! 🎉');
+  const wrongQuestions = state.log.filter(l => !l.correct).map(l => l.question);
+  if (wrongQuestions.length === 0) {
+    alert('Parabéns! Você não errou nenhuma questão nesta sessão!');
     return;
   }
   // Load wrong questions as a new session
-  state.questions = wrongItems;
+  state.questions = wrongQuestions;
   state.current = 0;
   state.log = [];
   showScreen('screen-question');

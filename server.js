@@ -2,6 +2,21 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 
+// Load .env file manually if it exists
+try {
+  const envFile = fs.readFileSync(path.join(__dirname, '.env'), 'utf8');
+  envFile.split('\n').forEach(line => {
+    const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+    if (match) {
+      const key = match[1];
+      let value = match[2] || '';
+      if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
+      if (value.startsWith("'") && value.endsWith("'")) value = value.slice(1, -1);
+      if (!process.env[key]) process.env[key] = value.trim();
+    }
+  });
+} catch (e) {}
+
 const app = express();
 const PORT = 3000;
 
@@ -133,10 +148,11 @@ function loadAllData() {
 //   questionText, alternativesText (all alts), correctLetter, selectedLetter, isCorrect
 // }
 app.post('/api/chat', async (req, res) => {
-  const { apiKey, questionContext, messages } = req.body;
+  const { questionContext, messages } = req.body;
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || typeof apiKey !== 'string' || apiKey.length < 20) {
-    return res.status(400).json({ error: 'Chave de API inválida. Verifique a GEMINI_API_KEY inserida.' });
+    return res.status(500).json({ error: 'Erro no servidor: Chave GEMINI_API_KEY não configurada no ambiente.' });
   }
   if (!questionContext || !messages) {
     return res.status(400).json({ error: 'Dados incompletos.' });

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -28,19 +28,13 @@
     </div>
     <div class="home-content">
       <div class="logo-badge">
-        <span class="logo-icon">⚡</span>
         <span class="logo-text">AETR</span>
       </div>
       <h1 class="home-title">Simulado<br /><span class="gradient-text">ENEM</span></h1>
       <p class="home-sub">2023 · 2024 · 2025</p>
       <p class="home-desc">Banco de questões reais com gabarito oficial, feedback pedagógico e simulação TRI</p>
 
-      <div class="api-key-wrap">
-        <div class="api-icon">🔑</div>
-        <input type="password" id="api-key-input" class="api-key-input"
-          placeholder="Cole sua GEMINI_API_KEY para habilitar o Tutor IA"
-          oninput="saveApiKey(this.value)" />
-      </div>
+
 
       <div class="stats-bar" id="stats-bar">
         <div class="stat-item">
@@ -62,7 +56,6 @@
       <div class="mode-cards">
         <!-- SIMULADO COMPLETO -->
         <div class="mode-card" id="card-completo" onclick="showSimuladoConfig()">
-          <div class="mode-card-icon">📋</div>
           <div class="mode-card-body">
             <h3>Simulado Completo</h3>
             <p>180 questões · Estrutura oficial ENEM · Embaralhamento multi-edições</p>
@@ -78,7 +71,6 @@
 
         <!-- RODADA RÁPIDA -->
         <div class="mode-card" id="card-rapido" onclick="showRapidaConfig()">
-          <div class="mode-card-icon">⚡</div>
           <div class="mode-card-body">
             <h3>Rodada Rápida</h3>
             <p>Escolha a área e o número de questões para treinar objetivamente</p>
@@ -100,7 +92,6 @@
     <div class="config-wrapper">
       <button class="btn-back" onclick="goHome()">← Voltar</button>
       <div class="config-card">
-        <div class="config-icon">📋</div>
         <h2>Simulado Completo</h2>
         <p class="config-desc">180 questões selecionadas aleatoriamente de todas as edições (2021–2025), respeitando a
           estrutura oficial do ENEM.</p>
@@ -119,7 +110,7 @@
         </div>
 
         <button class="btn-primary btn-large" onclick="startSimuladoCompleto()" id="btn-start-completo">
-          <span>🚀 Iniciar Simulado</span>
+          <span>Iniciar Simulado</span>
         </button>
       </div>
     </div>
@@ -132,7 +123,6 @@
     <div class="config-wrapper">
       <button class="btn-back" onclick="goHome()">← Voltar</button>
       <div class="config-card">
-        <div class="config-icon">⚡</div>
         <h2>Rodada Rápida</h2>
         <p class="config-desc">Selecione a área de conhecimento e quantas questões deseja praticar.</p>
 
@@ -142,35 +132,30 @@
             <label class="area-opt" id="area-opt-all">
               <input type="radio" name="area" value="all" checked />
               <span class="area-opt-inner">
-                <span class="area-emoji">🎯</span>
                 <span>Todas as Áreas</span>
               </span>
             </label>
             <label class="area-opt" id="area-opt-linguagens">
               <input type="radio" name="area" value="linguagens" />
               <span class="area-opt-inner">
-                <span class="area-emoji">📖</span>
                 <span>Linguagens</span>
               </span>
             </label>
             <label class="area-opt" id="area-opt-humanas">
               <input type="radio" name="area" value="humanas" />
               <span class="area-opt-inner">
-                <span class="area-emoji">🌍</span>
                 <span>C. Humanas</span>
               </span>
             </label>
             <label class="area-opt" id="area-opt-natureza">
               <input type="radio" name="area" value="natureza" />
               <span class="area-opt-inner">
-                <span class="area-emoji">🔬</span>
                 <span>C. Natureza</span>
               </span>
             </label>
             <label class="area-opt" id="area-opt-matematica">
               <input type="radio" name="area" value="matematica" />
               <span class="area-opt-inner">
-                <span class="area-emoji">📐</span>
                 <span>Matemática</span>
               </span>
             </label>
@@ -189,7 +174,7 @@
         </div>
 
         <button class="btn-primary btn-large" onclick="startRodadaRapida()">
-          <span>⚡ Iniciar Rodada</span>
+          <span>Iniciar Rodada</span>
         </button>
       </div>
     </div>
@@ -236,7 +221,6 @@
 
     <!-- AREA INDICATOR -->
     <div class="area-banner" id="area-banner">
-      <span id="area-banner-icon">📖</span>
       <span id="area-banner-label">Linguagens</span>
     </div>
 
@@ -261,7 +245,7 @@
           <!-- AI CHAT -->
           <div class="ai-chat-box" id="ai-chat-box" style="display:none;">
             <div class="ai-chat-header">
-              <span class="ai-icon">✨</span> Tutor IA AETR
+              Tutor IA AETR
             </div>
             <div class="ai-chat-messages" id="ai-chat-messages"></div>
             <div class="ai-chat-input-wrap">
@@ -284,7 +268,6 @@
     <div class="results-wrapper">
       <div class="results-card">
         <div class="results-top">
-          <div class="results-trophy" id="results-trophy">🏆</div>
           <h2 class="results-title">Resultado Final</h2>
           <p class="results-sub" id="results-sub">Simulado concluído!</p>
         </div>
@@ -311,7 +294,7 @@
         <!-- TRI ESTIMATE -->
         <div class="tri-section">
           <div class="tri-label">Nota Estimada TRI <span class="tri-info"
-              title="Baseado na lógica de coerência TRI: penaliza acertos em questões difíceis com erros em fáceis">ℹ</span>
+              title="Baseado na lógica de coerência TRI: penaliza acertos em questões difíceis com erros em fáceis">?</span>
           </div>
           <div class="tri-score-bar-wrap">
             <div class="tri-score-bar">
@@ -332,8 +315,8 @@
 
         <!-- ACTIONS -->
         <div class="results-actions">
-          <button class="btn-primary" onclick="goHome()">🏠 Voltar ao Início</button>
-          <button class="btn-secondary" onclick="reviewWrong()">🔁 Revisar Erros</button>
+          <button class="btn-primary" onclick="goHome()">Voltar ao Início</button>
+          <button class="btn-secondary" onclick="reviewWrong()">Revisar Erros</button>
         </div>
       </div>
     </div>
